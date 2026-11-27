@@ -19,6 +19,22 @@ const PROJECTS = [
     live: 'https://emoti-stream-ai.vercel.app/',
   },
   {
+    title: 'Hacktoverse',
+    subtitle: 'Student Hackathons & Coding Events · Ongoing',
+    desc: 'A platform for students to discover coding competitions, solve challenges in an in-browser editor, track progress, and view rankings. Organizers can manage events, challenges, test cases, evaluations, and leaderboards.',
+    accent: '#45D483',
+    accentGrad: 'linear-gradient(90deg,#45D483,#00D2BE)',
+    bgWord: 'HACKTO',
+    tags: [
+      { t: 'Python / Flask', c: 'teal' }, { t: 'MongoDB', c: 'green' },
+      { t: 'CodeMirror', c: 'purple' }, { t: 'Docker / Judge0', c: 'gold' }
+    ],
+    flagship: false,
+    status: { label: 'Ongoing Build', dot: '#45D483', text: 'rgba(69,212,131,0.9)', border: 'rgba(69,212,131,0.3)' },
+    github: 'https://github.com/Dipan2208/Hactoverse.git',
+    live: null,
+  },
+  {
     title: 'Virasat Setu',
     subtitle: 'Heritage & Artisan Digital Marketplace · SIH',
     desc: 'Full-stack marketplace co-developed during a Smart India Hackathon (SIH) internal round to connect regional artisans directly with buyers. Features interactive map-based heritage discovery using Leaflet, craft catalogs, Supabase persistence, and PostgreSQL verification.',

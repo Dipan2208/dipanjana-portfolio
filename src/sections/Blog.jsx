@@ -1476,6 +1476,27 @@ export default function Blog() {
             flex-direction: column;
             align-items: stretch;
           }
+          .blog-categories-wrap {
+            flex-wrap: nowrap;
+            max-width: 100%;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            scrollbar-width: thin;
+          }
+          .blog-category-pill {
+            flex: 0 0 auto;
+            white-space: nowrap;
+          }
+          .blog-categories-wrap::-webkit-scrollbar {
+            height: 2px;
+          }
+          .blog-categories-wrap::-webkit-scrollbar-track {
+            background: transparent;
+          }
+          .blog-categories-wrap::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 999px;
+          }
           .blog-search-wrap {
             min-width: 100%;
           }

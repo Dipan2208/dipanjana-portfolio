@@ -53,6 +53,84 @@ The useful lesson is a calm pipeline: ask permission, process the smallest usefu
     `
   },
   {
+    id: "hacktoverse-how-it-was-built",
+    title: "Hacktoverse, Built in Order: From Flask Foundation to Code Grading",
+    subtitle: "A tour of the real implementation sequence, following the repository from app setup through participant results.",
+    category: "Network & System Architecture",
+    date: "NOV 2026",
+    readTime: "8 min read",
+    flagship: false,
+    telemetry: {
+      foundation: "Flask + MongoDB",
+      workflow: "Organizer → Event → Challenge → Submission",
+      execution: "Opt-in isolated runner"
+    },
+    tags: ["Hacktoverse", "Flask", "MongoDB", "CodeMirror", "Docker", "Judge0"],
+    summary: "Hacktoverse is not just an event page wrapped around an editor. Its code follows a clear chain: establish the app and roles, let organizers configure events and test cases, then validate, run, grade, and report participant submissions.",
+    content: `
+### Follow the repository's construction order
+
+The clearest way to understand Hacktoverse is to follow its main application file from top to bottom. It begins with configuration and helpers, then defines authentication, event and organizer routes, challenge management, participant routes, code execution, and finally evaluation and rankings. The steps below follow that implementation structure; they describe how the current code is assembled, not a claim about the historical order of commits.
+
+\`\`\`flow
+Configure Flask and MongoDB → Create participant and organizer access → Set up event lifecycle → Author challenges and ordered test cases → Let participants open an active event → Edit and run code → Grade against test cases → Save results and show progress
+Execution is not configured → Keep the editor available, but disable running and automatic grading
+\`\`\`
+
+### 1. Start with configuration and persistence
+
+The app is a Flask application that renders Jinja templates and serves CSS and other assets from \`static/\`. Flask-PyMongo connects it to MongoDB, where the application stores users, events, problem statements, test cases, and submissions. Local settings can be loaded from \`.env\`; deployments are expected to provide their own environment variables.
+
+The code runner is opt-in. The app enables run and grading actions only when \`CODE_EXECUTION_ENABLED\` is set and the selected runner reports that it is configured. This keeps editing and browsing separate from executing participant-supplied programs.
+
+### 2. Establish the two roles
+
+Next, the app provides registration and sign-in. New registrations become participants, while the organizer account is bootstrapped from configured admin credentials. Passwords are stored as Werkzeug password hashes, and the signed-in user is tracked in the Flask session.
+
+Route decorators then guard signed-in pages and organizer-only tools. That separation matters: participants need event and challenge access, while only organizers should create competitions, configure hidden tests, or review submissions.
+
+### 3. Build the event lifecycle before the contest content
+
+An organizer first creates an event with a title, description, scheduled start and end dates, and a participant timer. Events move through draft, active, and ended states. Starting is permitted only within the configured date window; ending closes participation, and a later restart gets a new run number.
+
+Participant access checks both the event state and its schedule. A contest timer is tracked for each participant and event run, so an event can be open while an individual participant's allotted time has expired.
+
+### 4. Give organizers a place to define challenges
+
+Once an event exists, the organizer can add problems. The data model supports code challenges and file-upload tasks. A coding problem can include its description, input and output formats, constraints, a time limit, and starter code for Python 3, C, C++17, and Java.
+
+Sample input and output are saved as a visible sample test case. Organizers can then manage additional cases separately; each case receives an order, and grading loads the test cases in that order. This makes challenge authoring and the evaluator's inputs explicit rather than embedding expected answers in the participant page.
+
+### 5. Connect event discovery to the solving screen
+
+Participants browse events, but the problem list is available only while an event is active and within its schedule. The server also checks the participant's contest timer and records attempted or accepted code submissions for the challenge list.
+
+Code challenges open a dedicated solving page with a CodeMirror editor, language-specific starter code, sample cases, and the latest submission. Drafts remain in the browser so a refresh does not have to erase unfinished work. File-based tasks use a separate upload flow and are reviewed manually.
+
+### 6. Keep “Run” separate from “Submit”
+
+The editor offers two different actions. **Run Code** sends the selected language, source, and custom input to the run endpoint. It returns execution output for experimentation and does not create a graded submission.
+
+**Submit** loads the challenge's configured test cases, runs the program against them, and checks each result. A test passes only when the process finishes successfully without timing out and its output matches the expected output after whitespace is trimmed. The response includes a verdict, passed-case count, total cases, score, and sample-case details.
+
+### 7. Put execution behind an isolated runner
+
+The Flask route validates the request and hands execution to \`judge.py\`. The local backend launches a dedicated Docker runner image; the runner writes the submitted source into a temporary directory, compiles C, C++, or Java where needed, executes the program with resource limits, and returns bounded output.
+
+For deployments that cannot run Docker containers, the repository also supports a Judge0 CE backend. That path is selected through server-side configuration and requires an API key in the hosting environment. Code execution remains disabled until the backend is configured; Vercel itself cannot run the local Docker runner.
+
+### 8. Persist outcomes, then build the progress views
+
+After grading, the app saves or updates the participant's submission with the code, language, verdict, number of tests passed, total tests, score, and submission time. Participants can review progress and results; organizers have an evaluation view for uploaded work and can assign marks and remarks. Event rankings aggregate saved marks by participant.
+
+That is the full path in the current constructs: a configured Flask app protects its routes, organizer-authored event data supplies challenges and tests, participant actions reach guarded APIs, an isolated backend runs code, and MongoDB-backed results feed progress and rankings.
+
+### What must be configured before public use
+
+Production needs a strong \`SECRET_KEY\`, a production MongoDB connection, and organizer credentials supplied through protected environment settings. To enable automatic execution, configure and test the selected runner, its limits, and its provider plan; keep API keys out of the browser and repository. File uploads also need persistent storage if the deployment's local filesystem is temporary.
+    `
+  },
+  {
     id: "test-time-compute-mcts-reasoning",
     title: "Let Models Search: A Practical Guide to Test-Time Reasoning",
     subtitle: "A practical introduction to generating candidate steps, scoring them, and verifying a final answer.",
@@ -187,6 +265,172 @@ Use deterministic checks wherever possible: run tests, validate a schema, check 
 
 For each state, track the permitted action, its required inputs, the expected output shape, and the next valid state. A small state diagram and a few failure-path tests often provide more reliability than adding another page of prompt instructions.
     `
+  },
+  {
+    id: "passkeys-public-key-authentication",
+    title: "Passkeys in Plain English: A Key Pair, Not a Shared Secret",
+    subtitle: "How public-key authentication can make sign-in easier to use and harder to phish.",
+    category: "Cybersecurity Fundamentals",
+    date: "NOV 2026",
+    readTime: "5 min read",
+    flagship: false,
+    telemetry: {
+      mechanism: "Public-key cryptography",
+      userAction: "Approve a sign-in challenge",
+      securityProperty: "Origin-bound authentication"
+    },
+    tags: ["Passkeys", "WebAuthn", "Public-Key Cryptography", "Phishing Resistance", "Account Security"],
+    summary: "A passkey lets a device prove it holds a private key without sending that key to the website. Learn what this protects, what still matters, and how recovery fits in.",
+    content: `
+### A different kind of sign-in secret
+
+A password is a secret that a person types and a service must verify. A passkey uses a public/private key pair instead. During account setup, the service stores a public key; the matching private key stays under the user's control on an authenticator, such as a phone, computer, or security key.
+
+At sign-in, the service sends a fresh challenge. The authenticator asks the user to approve it, often with a device PIN or biometric unlock, and signs the challenge with the private key. The service checks that signature with the public key. The private key itself is not sent to the website.
+
+\`\`\`flow
+Service sends a fresh challenge → User approves on an authenticator → Private key signs the challenge → Service verifies with the registered public key
+Wrong website origin → The browser and authenticator refuse to create a valid assertion for that site
+\`\`\`
+
+### Why origin binding matters
+
+WebAuthn credentials are associated with a relying party, which is tied to the website's domain. A convincing lookalike page cannot simply ask the authenticator to sign in as the legitimate site. This makes passkeys resistant to common credential-phishing pages in a way that a memorized password is not.
+
+That protection does not make every account workflow invulnerable. An attacker may still target a user's device, recovery process, email account, or an already authenticated session. Keep devices updated, use a screen lock, and review the service's account recovery options.
+
+### What happens when devices change?
+
+Some passkeys are synced between a user's devices by a platform credential manager; others are stored on a single device or security key. The exact backup and recovery experience depends on the platform and service. A passkey does not mean that a fingerprint is sent to every website: biometric matching, when used, is normally handled locally by the authenticator.
+
+For important accounts, add an available recovery method and store backup codes securely. Prefer a second trusted authenticator where the service supports it. The goal is to make the strong sign-in method recoverable without making recovery easier to abuse.
+
+### The useful takeaway
+
+Passkeys replace a reusable shared secret with a signed, site-specific proof. They can reduce password reuse and phishing risk, but they work best alongside device security and a carefully protected recovery path.
+    `
+  },
+  {
+    id: "password-hashes-salts-and-work-factors",
+    title: "Password Storage: Why a Hash Is Not Encryption",
+    subtitle: "A clear look at salts, slow password hashing, and the defenses around a login system.",
+    category: "Cybersecurity Fundamentals",
+    date: "NOV 2026",
+    readTime: "6 min read",
+    flagship: false,
+    telemetry: {
+      storage: "One-way password verifier",
+      perAccountValue: "Unique random salt",
+      designGoal: "Make guessing expensive"
+    },
+    tags: ["Password Security", "Argon2id", "Salts", "Authentication", "Defensive Design"],
+    summary: "A well-designed service does not need to store a readable password. It stores a salted, deliberately expensive verifier and still limits online guessing attempts.",
+    content: `
+### Verification without keeping the original
+
+Encryption is designed to be reversible by someone with the right key. Password storage should not need that reversal: the service only needs to check whether a submitted password matches the one chosen at registration.
+
+A password-hashing function transforms the submitted password into a verifier. At sign-in, the service runs the same password and stored parameters through the function and compares the result. Modern password-hashing schemes are intentionally expensive to compute, which makes large-scale guessing more costly if a database is exposed.
+
+### What a salt does
+
+A salt is a random value stored with the verifier. Each account gets its own salt, so two accounts that happen to use the same password do not have identical stored outputs. It also prevents precomputed lookup tables from being reused across many accounts. A salt is not a password and does not need to be secret.
+
+Use a maintained password-hashing library and an adaptive algorithm designed for password storage, such as Argon2id, scrypt, or bcrypt where appropriate. Store the algorithm and parameters with the verifier so they can be upgraded over time. Do not invent a custom hash construction or substitute a fast general-purpose hash by itself.
+
+### The rest of the login system still matters
+
+A slow verifier helps protect stored credentials, but it does not stop someone from trying guesses against the live login page. Apply rate limits and abuse monitoring, use secure password reset flows, and offer multifactor authentication or passkeys. Encourage unique passwords and password managers rather than rules that make passwords predictable.
+
+Protect the verifier database and the application secrets as well. If a password database is stolen, users may need to change reused passwords on other services; clear incident communication and session revocation can reduce further harm.
+
+### A simple mental model
+
+The stored value is a costly-to-check verifier, not a recoverable copy of the password. Unique salts prevent easy cross-account comparison, and a suitable work factor raises the cost of offline guessing. Secure storage is one layer in a broader authentication design, not a substitute for the others.
+    `
+  },
+  {
+    id: "what-https-does-and-does-not-protect",
+    title: "The Lock Icon Is Not a Trust Badge: What HTTPS Actually Does",
+    subtitle: "Understand the protections TLS provides—and what it cannot tell you about a website.",
+    category: "Internet & Networking",
+    date: "NOV 2026",
+    readTime: "5 min read",
+    flagship: false,
+    telemetry: {
+      protocol: "TLS",
+      protection: "Confidentiality and integrity in transit",
+      identityCheck: "Certificate for a domain"
+    },
+    tags: ["HTTPS", "TLS", "Certificates", "Web Security", "Privacy"],
+    summary: "HTTPS protects a connection to a domain against many forms of interception and tampering in transit. It does not certify that the site owner is honest or the content is safe.",
+    content: `
+### What the secure connection provides
+
+HTTPS is HTTP carried over Transport Layer Security (TLS). A correctly configured connection encrypts traffic between the browser and the server, helps detect changes made in transit, and uses a certificate to authenticate the server for the domain the browser requested.
+
+That matters on shared or untrusted networks: someone observing the connection should not be able to casually read or alter the page contents in transit. The browser also checks certificate validity and the name the certificate covers as part of establishing the connection.
+
+### What HTTPS does not prove
+
+The connection is to the domain shown in the address bar; TLS does not certify the intentions of the person running that domain. A fraudulent shop, misleading form, or malicious download can still be delivered over HTTPS. A lock icon is evidence about the connection, not a review of the business or its content.
+
+HTTPS also cannot protect data after it reaches a compromised server, prevent a user from entering information on a lookalike domain, or guarantee that a device is free from malware. Check the domain carefully, be cautious with unexpected links, and share only information needed for the task.
+
+### Why the browser name check is important
+
+Certificates bind public keys to domain names under a certificate authority system. Browsers validate the chain and hostname before trusting the connection. Modern browsers automate certificate renewal and make connection errors prominent because users should not have to interpret certificate details for every normal visit.
+
+For site owners, serving HTTPS is only the start. Keep server software maintained, use secure cookie settings, redirect HTTP to HTTPS, and consider HSTS after confirming the HTTPS deployment works across the site.
+
+### The useful takeaway
+
+HTTPS is an essential transport protection, not a promise that a website is reputable. Treat it as one piece of evidence: confirm the domain, evaluate the request, and keep sensitive information out of pages you did not intend to visit.
+    `
+  },
+  {
+    id: "backup-restores-are-the-real-test",
+    title: "A Backup Is Only a Plan Until You Restore It",
+    subtitle: "The reliability facts behind offline copies, recovery objectives, and restore drills.",
+    category: "Science & Technology",
+    date: "NOV 2026",
+    readTime: "5 min read",
+    flagship: false,
+    telemetry: {
+      reliability: "Recovery, not just copying",
+      check: "Scheduled restore test",
+      design: "Separate, protected copies"
+    },
+    tags: ["Backups", "Reliability Engineering", "Ransomware Resilience", "Data Recovery", "Operations"],
+    summary: "A successful backup job does not guarantee recoverability. Test restores, protect copies from the same failure as production, and decide how much data and downtime you can tolerate.",
+    content: `
+### A green job is not proof of recovery
+
+A backup system can report that it copied files successfully while the data is incomplete, inconsistent, encrypted, or impossible to restore with the available credentials. The practical test is whether a known-good copy can be recovered into a usable system within the time the organization can tolerate.
+
+A restore drill catches problems that routine copy checks may miss: missing database logs, expired keys, undocumented steps, broken dependencies, or an account that no longer has access. Test representative data and applications, not just a small file.
+
+### Think about time and data loss
+
+Two useful planning measures are the recovery time objective (how long a service can be unavailable) and recovery point objective (how much recent data can be lost). They help teams choose backup frequency, retention, and restoration methods based on real needs rather than assuming one schedule suits everything.
+
+\`\`\`flow
+Choose recovery goals → Create separated backup copies → Monitor backup results → Practice a restore → Update the recovery plan
+Restore fails → Fix the gap and repeat the drill
+\`\`\`
+
+### Keep copies separate from the failure
+
+The familiar 3-2-1 guideline—multiple copies, on different media, with one copy off-site—is a useful starting point, not a guarantee. For systems at risk from account compromise or ransomware, make at least one backup difficult to modify from ordinary production credentials, such as through offline or immutable storage where appropriate.
+
+Protect backup access with separate credentials and multifactor authentication. Encrypt sensitive backups and keep recovery keys accessible to the people who need them during an incident. Retention and deletion rules should also match privacy and compliance requirements.
+
+### Make recovery routine
+
+Document who can authorize a restore, where the instructions and keys are stored, and how to verify the recovered system. Run exercises on a schedule and after major architecture changes. Record the time taken and any missing steps, then improve the plan.
+
+The goal is not simply to possess copies. It is to be able to recover trustworthy data when hardware fails, a mistake deletes records, or an incident disrupts production.
+    `
   }
 ];
 
@@ -195,5 +439,8 @@ export const CATEGORIES = [
   "Multimodal & Vision AI",
   "LLM Reasoning & MCTS",
   "Network & System Architecture",
-  "Autonomous Agents"
+  "Autonomous Agents",
+  "Cybersecurity Fundamentals",
+  "Internet & Networking",
+  "Science & Technology"
 ];

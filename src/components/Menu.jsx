@@ -40,6 +40,16 @@ export default function MenuOverlay({ isOpen, onClose }) {
     { name: 'Contact', href: '#contact' }
   ]
 
+  const navigateToSection = (event, href) => {
+    event.preventDefault()
+    onClose()
+
+    window.setTimeout(() => {
+      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'auto', block: 'start' })
+      window.history.pushState(null, '', href)
+    }, 0)
+  }
+
   return (
     <motion.div
       className="menu-overlay"
@@ -68,7 +78,7 @@ export default function MenuOverlay({ isOpen, onClose }) {
           <motion.a
             key={link.name}
             href={link.href}
-            onClick={onClose}
+            onClick={(event) => navigateToSection(event, link.href)}
             custom={i}
             variants={linkVariants}
             style={{

@@ -10,7 +10,7 @@ const TECH = [
     color: "#FFD700", icon_bg: "rgba(255,215,0,0.12)",
     grad: "linear-gradient(90deg,#FFD700,#FF6B35)",
     glow: "rgba(255,215,0,0.5)",
-    projects: ["Mailcheck", "SPECTER"],
+    projects: ["Mailcheck", "SPECTER", "Hacktoverse"],
   },
   {
     id: "genai", name: "GPT-4 Vision", iconSrc: "/tech-logos/openai.svg", cat: "ai",
@@ -82,7 +82,15 @@ const TECH = [
     color: "#FFFFFF", icon_bg: "rgba(255,255,255,0.08)",
     grad: "linear-gradient(90deg,#FFFFFF,#A7A9AC)",
     glow: "rgba(255,255,255,0.35)",
-    projects: ["Mailcheck"],
+    projects: ["Mailcheck", "Hacktoverse"],
+  },
+  {
+    id: "flask-pymongo", name: "Flask-PyMongo", iconText: "PM", cat: "backend",
+    mastery: 60, rarity: "common",
+    color: "#47A248", icon_bg: "rgba(71,162,72,0.1)",
+    grad: "linear-gradient(90deg,#47A248,#FFFFFF)",
+    glow: "rgba(71,162,72,0.4)",
+    projects: ["Hacktoverse"],
   },
   {
     id: "vite", name: "Vite", iconSrc: "/tech-logos/vite.svg", cat: "tools",
@@ -91,6 +99,54 @@ const TECH = [
     grad: "linear-gradient(90deg,#646CFF,#BD34FE)",
     glow: "rgba(100,108,255,0.4)",
     projects: ["EmotiStream AI", "Portfolio"],
+  },
+  {
+    id: "mongodb", name: "MongoDB", iconText: "DB", cat: "data",
+    mastery: 65, rarity: "common",
+    color: "#47A248", icon_bg: "rgba(71,162,72,0.1)",
+    grad: "linear-gradient(90deg,#47A248,#8BC34A)",
+    glow: "rgba(71,162,72,0.4)",
+    projects: ["Hacktoverse"],
+  },
+  {
+    id: "codemirror", name: "CodeMirror", iconText: "CM", cat: "frontend",
+    mastery: 65, rarity: "common",
+    color: "#7CB7FF", icon_bg: "rgba(124,183,255,0.1)",
+    grad: "linear-gradient(90deg,#7CB7FF,#8B5CF6)",
+    glow: "rgba(124,183,255,0.4)",
+    projects: ["Hacktoverse"],
+  },
+  {
+    id: "docker", name: "Docker", iconText: "DK", cat: "tools",
+    mastery: 60, rarity: "common",
+    color: "#2496ED", icon_bg: "rgba(36,150,237,0.1)",
+    grad: "linear-gradient(90deg,#2496ED,#00D2BE)",
+    glow: "rgba(36,150,237,0.4)",
+    projects: ["Hacktoverse"],
+  },
+  {
+    id: "judge0", name: "Judge0 CE", iconText: "J0", cat: "tools",
+    mastery: 55, rarity: "common",
+    color: "#A78BFA", icon_bg: "rgba(167,139,250,0.1)",
+    grad: "linear-gradient(90deg,#A78BFA,#38BDF8)",
+    glow: "rgba(167,139,250,0.4)",
+    projects: ["Hacktoverse (optional runner)"],
+  },
+  {
+    id: "jinja", name: "Jinja", iconText: "J", cat: "backend",
+    mastery: 60, rarity: "common",
+    color: "#B7C7A3", icon_bg: "rgba(183,199,163,0.1)",
+    grad: "linear-gradient(90deg,#B7C7A3,#45D483)",
+    glow: "rgba(183,199,163,0.4)",
+    projects: ["Hacktoverse"],
+  },
+  {
+    id: "gunicorn", name: "Gunicorn", iconText: "G", cat: "tools",
+    mastery: 55, rarity: "common",
+    color: "#499848", icon_bg: "rgba(73,152,72,0.1)",
+    grad: "linear-gradient(90deg,#499848,#A9D49A)",
+    glow: "rgba(73,152,72,0.4)",
+    projects: ["Hacktoverse"],
   },
   {
     id: "render", name: "Render", iconSrc: "/tech-logos/render.svg", cat: "tools",
@@ -178,7 +234,7 @@ const TECH = [
     color: "#E34F26", icon_bg: "rgba(227,79,38,0.1)",
     grad: "linear-gradient(90deg,#E34F26,#F06529)",
     glow: "rgba(227,79,38,0.5)",
-    projects: ["Portfolio"],
+    projects: ["Portfolio", "Hacktoverse"],
   },
   {
     id: "css", name: "CSS3", iconSrc: "/tech-logos/css.svg", cat: "frontend",
@@ -186,7 +242,7 @@ const TECH = [
     color: "#1572B6", icon_bg: "rgba(21,114,182,0.1)",
     grad: "linear-gradient(90deg,#1572B6,#33A9DC)",
     glow: "rgba(21,114,182,0.5)",
-    projects: ["Portfolio"],
+    projects: ["Portfolio", "Hacktoverse"],
   },
 ]
 
@@ -336,7 +392,17 @@ function TechCard({ tech, visible, delay }) {
       }}>
         <div className="about-icon-ring" style={{ "--ac": tech.color, "--ac-i": tech.icon_bg }}></div>
         <div className="about-orbit" style={{ "--ac": tech.color }}></div>
-        <img className="about-tech-logo" src={tech.iconSrc} alt="" aria-hidden="true" />
+        {tech.iconSrc ? (
+          <img className="about-tech-logo" src={tech.iconSrc} alt="" aria-hidden="true" />
+        ) : (
+          <span aria-hidden="true" style={{
+            color: tech.color,
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.95rem",
+            fontWeight: 700,
+            letterSpacing: "-0.08em",
+          }}>{tech.iconText}</span>
+        )}
       </div>
 
       {/* Name */}
@@ -647,7 +713,7 @@ export default function About() {
                   opacity:       0.8,
                   letterSpacing: "0.1em",
                   marginBottom:  "4px",
-                }}>TOTAL XP</div>
+                }}>TOTAL XP · {TECH.length} TECHS</div>
                 <div style={{
                   fontSize:      "clamp(1.8rem,3.5vw,2.4rem)",
                   fontWeight:    900,
@@ -739,7 +805,7 @@ export default function About() {
                   fontSize:   "0.55rem",
                   color:      "var(--color-text-secondary)",
                   opacity:    0.6,
-                }}>{avgMastery}% · Leveling up daily</span>
+                }}>{avgMastery}% · average mastery</span>
               </div>
               <div style={{ height: "4px", background: "rgba(255,255,255,0.07)", borderRadius: "2px", overflow: "hidden" }}>
                 <motion.div style={{

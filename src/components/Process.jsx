@@ -1,20 +1,10 @@
 import { useState } from 'react'
+import { trackGitHubClick } from '../lib/analytics'
 
 const PROJECTS = [
   {
-    id: 'specter',
-    num: '01',
-    name: 'SPECTER',
-    accent: '#00D2BE',
-    award: 'Hardware + ML Research',
-    problem: 'Through-wall human presence detection traditionally requires expensive specialized radar hardware (like mmWave or UWB radars costing thousands of dollars) or intrusive cameras that severely violate human privacy.',
-    approach: 'Harnessed commodity ESP32 microcontrollers to extract raw Wi-Fi Channel State Information (CSI) across multiple OFDM subcarriers. Extracted amplitude variances and engineered a machine learning pipeline (Random Forest / SVM) with SciPy and NumPy to discern respiratory and gait micro-distortions through solid architectural barriers.',
-    results: 'Accurate occupied vs. empty room classification through walls without cameras. Integrated a real-time serial streaming inference script with an interactive live telemetry dashboard for zero-latency monitoring.',
-    tags: ['ESP32', 'Wi-Fi CSI', 'ESP-IDF', 'Scikit-learn', 'Hardware-Software Interfacing'],
-  },
-  {
     id: 'emotistream',
-    num: '02',
+    num: '01',
     name: 'EmotiStream AI',
     accent: '#8B5CF6',
     award: 'Flagship · Vision AI',
@@ -22,6 +12,19 @@ const PROJECTS = [
     approach: 'Constructed an AI-powered discovery engine combining GPT-4 Vision facial analysis via webcam with manual mood selection. Integrated TMDB API for dynamic trailers, movie metadata, and streaming platform links wrapped in a high-performance Netflix-inspired UI.',
     results: 'Deployed on Vercel with instant emotion-to-genre mapping, dual-engine OpenAI fallback for 100% uptime, and an interactive trailer discovery loop.',
     tags: ['GPT-4 Vision', 'React 19', 'OpenAI API', 'TMDB API', 'Vite'],
+    github: 'https://github.com/Dipan2208/EmotiStream-AI',
+  },
+  {
+    id: 'hacktoverse',
+    num: '02',
+    name: 'Hacktoverse',
+    accent: '#45D483',
+    award: 'Ongoing · Hackathon Platform',
+    problem: 'Students and organizers need one place to run coding competitions, but event discovery, timed participation, challenge management, code execution, and results can otherwise be split across disconnected tools.',
+    approach: 'Building a Flask and MongoDB platform with participant accounts, event discovery, organizer workflows, coding challenges, ordered test cases, and a CodeMirror editor for Python 3, C, C++17, and Java. Code execution is opt-in and routes through an isolated Docker runner locally or a configured Judge0 CE backend on Vercel.',
+    results: 'The ongoing build supports organizer-controlled event schedules and timers, custom code runs, automatic test-case grading, participant progress, and rankings. Execution remains disabled until a runner is configured.',
+    tags: ['Flask', 'MongoDB', 'CodeMirror', 'Docker', 'Judge0 CE'],
+    github: 'https://github.com/Dipan2208/Hactoverse.git',
   },
   {
     id: 'virasat',
@@ -35,8 +38,19 @@ const PROJECTS = [
     tags: ['React.js', 'Supabase', 'PostgreSQL', 'Leaflet Maps', 'Framer Motion'],
   },
   {
-    id: 'mailcheck',
+    id: 'specter',
     num: '04',
+    name: 'SPECTER',
+    accent: '#00D2BE',
+    award: 'Hardware + ML Research',
+    problem: 'Through-wall human presence detection traditionally requires expensive specialized radar hardware (like mmWave or UWB radars costing thousands of dollars) or intrusive cameras that severely violate human privacy.',
+    approach: 'Harnessed commodity ESP32 microcontrollers to extract raw Wi-Fi Channel State Information (CSI) across multiple OFDM subcarriers. Extracted amplitude variances and engineered a machine learning pipeline (Random Forest / SVM) with SciPy and NumPy to discern respiratory and gait micro-distortions through solid architectural barriers.',
+    results: 'Accurate occupied vs. empty room classification through walls without cameras. Integrated a real-time serial streaming inference script with an interactive live telemetry dashboard for zero-latency monitoring.',
+    tags: ['ESP32', 'Wi-Fi CSI', 'ESP-IDF', 'Scikit-learn', 'Hardware-Software Interfacing'],
+  },
+  {
+    id: 'mailcheck',
+    num: '05',
     name: 'Mailcheck',
     accent: '#38BDF8',
     award: 'Production Tool',
@@ -297,6 +311,31 @@ export default function ProcessBreakdown() {
                   </span>
                 ))}
               </div>
+
+              {p.github && (
+                <a
+                  href={p.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackGitHubClick(p.name)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    marginTop: '1.25rem',
+                    padding: '9px 14px',
+                    border: `1px solid ${p.accent}55`,
+                    borderRadius: 999,
+                    color: p.accent,
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 10,
+                    letterSpacing: '0.1em',
+                    textDecoration: 'none',
+                  }}
+                >
+                  VIEW REPOSITORY <span aria-hidden="true">↗</span>
+                </a>
+              )}
             </div>
           </div>
 
