@@ -611,7 +611,7 @@ export default function About() {
                 { label: "ACM · Technical Team Co-Lead",       color: "#38BDF8" },
                 { label: "Microsoft · Technical Team Co-Lead", color: "#00D2BE" },
                 { label: "Bongojo · Design Team Co-Lead",      color: "#C4B5FD" },
-                { label: "MLC · Design Team Co Lead",          color: "#F5B942" },
+                { label: "MLC · Design Team Co-Lead",          color: "#F5B942" },
               ].map((badge, i) => (
                 <span key={i} style={{
                   fontFamily:    "var(--font-mono)",

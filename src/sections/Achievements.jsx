@@ -64,20 +64,20 @@ const clubRoles = [
   {
     index: '04',
     title: 'The Machine Learning CLUB VITAP',
-    subtitle: 'VIT-AP University',
+    subtitle: 'Design Team Co-Lead · 2025–Present',
     bullets: [
       {
-        highlight: 'Design Team Co Lead',
-        text: 'Aug 2026–Present',
+        highlight: 'Design Team Co-Lead',
+        text: '2025–Present',
       },
       {
-        highlight: 'Design Team Member',
-        text: 'Nov 2025–Present',
+        highlight: 'Web Development Team Member',
+        text: 'Contributes to the club’s web development work.',
       },
     ],
-    metric: '02',
-    metricLabel: 'ROLES',
-    tags: ['Design', 'Student Leadership', 'Machine Learning'],
+    metric: '2025',
+    metricLabel: 'STARTED',
+    tags: ['Design', 'Web Development', 'Student Leadership', 'Machine Learning'],
   },
 ]
 
